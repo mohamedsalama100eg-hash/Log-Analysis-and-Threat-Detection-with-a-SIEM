@@ -1,0 +1,21 @@
+Rule: Unauthorized Access After Failed Attempts
+MITRE ATT&CK: T1078 - Valid Accounts
+Index: soc_lab
+Source: /var/log/auth.log (sourcetype=linux_secure)
+
+index=soc_lab ("Failed password" OR "Accepted password")
+| rex "from (?<src_ip>\d+\.\d+\.\d+\.\d+)"
+| stats count(eval(searchmatch("Failed password"))) as failed_count
+        count(eval(searchmatch("Accepted password"))) as success_count by src_ip
+| where failed_count > 0 AND success_count > 0
+
+Alert configuration
+--------------------
+Title:        Unauthorized Access After Failed Attempts (T1078)
+Type:         Scheduled
+Run every:    * * * * *          (every minute)
+Time range:   earliest=-5m latest=now
+Trigger when: Number of Results > 0
+Trigger:      Once
+Action:       Add to Triggered Alerts
+Severity:     High
