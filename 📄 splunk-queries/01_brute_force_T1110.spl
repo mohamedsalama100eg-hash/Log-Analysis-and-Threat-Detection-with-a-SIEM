@@ -1,0 +1,20 @@
+Rule: Brute Force SSH Detection
+MITRE ATT&CK: T1110 - Brute Force
+Index: soc_lab
+Source: /var/log/auth.log (sourcetype=linux_secure)
+
+index=soc_lab "Failed password"
+| rex "from (?<src_ip>\d+\.\d+\.\d+\.\d+)"
+| stats count by src_ip
+| where count >= 5
+
+Alert configuration
+--------------------
+Title:        Brute Force SSH Detected (T1110)
+Type:         Scheduled
+Run every:    * * * * *          (every minute)
+Time range:   earliest=-5m latest=now
+Trigger when: Number of Results > 0
+Trigger:      Once
+Action:       Add to Triggered Alerts
+Severity:     High
