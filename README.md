@@ -1,4 +1,4 @@
-# Project 4 — Real-Time Log Analysis and Threat Detection with a SIEM
+Real-Time Log Analysis and Threat Detection with a SIEM
 
 A SOC lab project: ingest logs into Splunk (used as an alternative to IBM QRadar), write custom
 detection rules, simulate real attack techniques, and investigate the resulting alerts —
