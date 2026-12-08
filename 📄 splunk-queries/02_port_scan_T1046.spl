@@ -1,0 +1,24 @@
+Rule: Port Scan Detection
+MITRE ATT&CK: T1046 - Network Service Discovery
+Index: soc_lab
+Source: /var/log/ufw.log (sourcetype=ufw)
+
+index=soc_lab sourcetype=ufw "UFW BLOCK"
+| rex "SRC=(?<src_ip>\d+\.\d+\.\d+\.\d+)"
+| rex "DPT=(?<dst_port>\d+)"
+| stats dc(dst_port) as port_count by src_ip
+| where port_count > 15
+
+Alert configuration
+--------------------
+Title:        Port Scan Detected (T1046)
+Type:         Scheduled
+Run every:    * * * * *          (every minute)
+Time range:   earliest=-5m latest=now
+Trigger when: Number of Results > 0
+Trigger:      Once
+Action:       Add to Triggered Alerts
+Severity:     High
+
+Note: UFW only logs blocked traffic when the default incoming policy is "deny" and
+logging is set to "full" — see setup/splunk_and_firewall_setup.md.
